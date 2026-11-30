@@ -7,7 +7,7 @@ const BIZ = {
   name: "No Worries Home Improvements",
   phone: "(571) 354-0654",
   tel: "+15713540654",
-  email: "noworries.1llc@gmail.com",
+  email: "hello@noworriesfix.com",
   hours: "Mon–Sat, 8am–6pm",
 };
 // Public Airtable form (Lead Intake). Confirm this matches the URL Airtable shows after you publish the form.
