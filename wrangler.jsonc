@@ -1,14 +1,22 @@
 {
   "name": "noworriesfix-site",
+  "main": "src/worker.js",
   "compatibility_date": "2026-11-11",
   "build": {
     "command": "node build.mjs"
   },
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "html_handling": "drop-trailing-slash"
+    "html_handling": "drop-trailing-slash",
+    // Only the quote-form API runs Worker code; every page stays a free static file.
+    "run_worker_first": ["/api/*"]
   },
+  "kv_namespaces": [
+    // Holds uploaded quote photos for 48h while Airtable copies them.
+    { "binding": "PHOTOS", "id": "8961beb1b5be4ec4b5e880e95878798c" }
+  ],
   "previews": {},
   "workers_dev": true,
   "preview_urls": true,
