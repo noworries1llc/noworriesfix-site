@@ -184,7 +184,7 @@ const HOME_LINKS = [
   ["/services", "Services &amp; prices", "every job"],
   ["/tv-mounting-fredericksburg-va", "TV mounting", SERVICES[0].price.replace(/ per .*/, "").toLowerCase()],
   ["/drywall-repair-fredericksburg-va", "Drywall repair", SERVICES[2].price.replace(/ per .*/, "").toLowerCase()],
-  ["/ceiling-fan-installation-fredericksburg-va", "Ceiling fans", "by photo"],
+  ["/ceiling-fan-installation-fredericksburg-va", "Ceiling fans", "from $120"],
   ["/landlords", "Landlords", "approve by text"],
   ["/service-areas/fredericksburg-va", "Fredericksburg &amp; Stafford", "home base"],
   ["/service-areas/northern-virginia", "Northern Virginia", "by quote"],
@@ -566,12 +566,13 @@ ${ctaBand("Hole in the wall? Send the photo.")}`,
 
 pages["/ceiling-fan-installation-fredericksburg-va"] = layout({
   path: "/ceiling-fan-installation-fredericksburg-va",
-  title: "Ceiling Fan Installation in Fredericksburg, VA | No Worries",
-  description: "Ceiling fan and light fixture installation in Fredericksburg, Stafford and Spotsylvania. Text a photo for one flat price, usually the same day.",
+  title: "Ceiling Fan Installation in Fredericksburg, VA from $120 | No Worries",
+  description: "Ceiling fan installation in Fredericksburg, Stafford and Spotsylvania. From $120 per fan. Text a photo for one flat price, usually the same day.",
   schema: [{
     "@type": "Service", name: "Ceiling fan installation", serviceType: "Ceiling fan and light fixture installation",
     provider: { "@id": `${SITE}/#business` },
     areaServed: AREA_CITIES.map((c) => `${c}, VA`),
+    offers: { "@type": "Offer", price: "120", priceCurrency: "USD", description: "Starting price per fan, existing box and power" },
   }],
   body: `<section class="hero"><div class="wrap">
   <h1>Ceiling fan installation in Fredericksburg, VA</h1>
@@ -580,8 +581,8 @@ pages["/ceiling-fan-installation-fredericksburg-va"] = layout({
 </div></section>
 <section><div class="wrap">
   <div class="grid">
-    <div class="card"><h3>Replace an old fan</h3><div class="price">Flat price from a photo</div><p>Old fan down, new one assembled, hung, wired to the existing box, balanced and tested on every speed.</p></div>
-    <div class="card"><h3>Light fixture to fan</h3><div class="price">Flat price from a photo</div><p>Swap a ceiling light for a fan. A fan needs a fan-rated box, so we check yours first and say in the quote what it needs.</p></div>
+    <div class="card"><h3>Replace an old fan</h3><div class="price">From $120 per fan</div><p>Old fan down, new one assembled, hung, wired to the existing box, balanced and tested on every speed.</p></div>
+    <div class="card"><h3>Light fixture to fan</h3><div class="price">From $120 per fan</div><p>Swap a ceiling light for a fan. A fan needs a fan-rated box, so we check yours first and say in the quote if it needs an upgrade.</p></div>
     <div class="card"><h3>Light fixtures</h3><div class="price">Flat price from a photo</div><p>Ceiling lights, pendants and flush mounts swapped where the wiring and box are already in place.</p></div>
   </div>
   <h2 style="margin-top:40px">What to send for a fast quote</h2>
