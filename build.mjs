@@ -102,6 +102,7 @@ ${body}
     <div><strong>Areas</strong><ul>
       <li><a href="/service-areas/fredericksburg-va">Fredericksburg &amp; Stafford</a></li>
       <li><a href="/service-areas/northern-virginia">Northern Virginia</a></li>
+      <li><a href="/service-areas/woodbridge-va">Woodbridge</a> · <a href="/service-areas/alexandria-va">Alexandria</a> · <a href="/service-areas/fairfax-va">Fairfax</a></li>
       <li><a href="/service-areas/washington-dc">Washington, DC</a></li></ul></div>
   </div>
   <p class="fine">© ${new Date().getFullYear()} ${BIZ.name}. <a href="/privacy-policy">Privacy policy</a></p>
@@ -615,8 +616,8 @@ pages["/landlords"] = layout({
 ${ctaBand()}`,
 });
 
-const areaPage = ({ path, name, title, description, h1, intro, places, note }) => layout({
-  path, title, description,
+const areaPage = ({ path, name, title, description, h1, intro, places, note, more = "", schema = [] }) => layout({
+  path, title, description, schema,
   body: `<section class="hero"><div class="wrap">
   <h1>${h1}</h1>
   <p class="lead">${intro}</p>
@@ -626,6 +627,7 @@ const areaPage = ({ path, name, title, description, h1, intro, places, note }) =
   <h2>Areas we cover${name ? ` near ${name}` : ""}</h2>
   <ul class="tags">${places.map((p) => `<li>${p}</li>`).join("")}</ul>
   ${note ? `<p class="note prose" style="margin-top:20px">${note}</p>` : ""}
+  ${more}
   <h2 style="margin-top:40px">Popular jobs</h2>
   <div class="grid">${SERVICES.map((s) => `<div class="card"><h3>${s.name}</h3><div class="price">${s.price}</div></div>`).join("")}</div>
 </div></section>
@@ -646,8 +648,53 @@ pages["/service-areas/northern-virginia"] = areaPage({
   description: "Fredericksburg-based handyman taking Northern Virginia jobs by photo quote. Any travel charge is built into one flat price before you approve.",
   h1: "Northern Virginia jobs, quoted from a photo",
   intro: "We're based in Fredericksburg and take Northern Virginia jobs case by case. Send the photo and your ZIP; you'll get one flat price that already includes any travel.",
-  places: ["Stafford / Quantico", "Woodbridge", "Dumfries", "Lorton", "Springfield", "Alexandria", "Fairfax"],
+  places: ["Stafford / Quantico", '<a href="/service-areas/woodbridge-va">Woodbridge</a>', "Dumfries", "Lorton", "Springfield", '<a href="/service-areas/alexandria-va">Alexandria</a>', '<a href="/service-areas/fairfax-va">Fairfax</a>'],
   note: "Larger or multi-task jobs are the best fit this far out. If the trip doesn't make sense for a small job, we'll tell you upfront.",
+});
+// Northern Virginia city pages: jobs here are taken by quote, travel built into the flat price.
+const cityPage = ({ slug, city, county, title, description, intro, places, why, note }) => areaPage({
+  path: `/service-areas/${slug}`, name: city, title, description, note,
+  h1: `Handyman in ${city}, VA, priced from a photo`,
+  intro, places,
+  schema: [{
+    "@type": "Service", name: `Handyman services in ${city}, VA`, serviceType: "Handyman",
+    provider: { "@id": `${SITE}/#business` },
+    areaServed: { "@type": "City", name: `${city}, VA`, containedInPlace: { "@type": "AdministrativeArea", name: `${county}, VA` } },
+  }],
+  more: `<h2 style="margin-top:40px">How ${city} jobs work</h2>
+  <div class="prose">
+    <p>${why}</p>
+    <p>Text a wide photo and a close-up of each job, plus your ZIP code. You get one flat price back that already includes the drive. Nothing gets added at the door, and if something hidden turns up we stop and quote it before going further.</p>
+    <p>Bundling saves the most this far out: two services in one visit get 8% off, three or more get 11% off. See all <a href="/services">services and prices</a>, or read about <a href="/tv-mounting-fredericksburg-va">TV mounting</a>, <a href="/drywall-repair-fredericksburg-va">drywall repair</a> and <a href="/ceiling-fan-installation-fredericksburg-va">ceiling fans</a>.</p>
+    <p>More of the region: <a href="/service-areas/northern-virginia">all Northern Virginia areas</a>.</p>
+  </div>`,
+});
+pages["/service-areas/woodbridge-va"] = cityPage({
+  slug: "woodbridge-va", city: "Woodbridge", county: "Prince William County",
+  title: "Handyman in Woodbridge, VA | Flat Price from a Photo | No Worries",
+  description: "Woodbridge, VA handyman jobs quoted from a photo. TV mounting, drywall, assembly and more in Lake Ridge, Dale City and Occoquan. Travel built into one flat price.",
+  intro: "Woodbridge is a straight run up I-95 from our Fredericksburg base. Text a photo of the job and your ZIP, and you'll get one flat price back with the travel already in it.",
+  places: ["Woodbridge", "Lake Ridge", "Occoquan", "Dale City", "Neabsco", "Belmont Bay", "Marumsco", "Dumfries"],
+  why: "Woodbridge is the closest part of Northern Virginia to us, so it's where we take the widest range of jobs: TV mounts in new townhouses, drywall patches before a PCS move, furniture assembly and blinds for a new place.",
+  note: "Moving out of base housing or a rental? Patch-and-paint before the walkthrough is a common Woodbridge job. Send photos of every spot at once for one price.",
+});
+pages["/service-areas/alexandria-va"] = cityPage({
+  slug: "alexandria-va", city: "Alexandria", county: "City of Alexandria",
+  title: "Handyman in Alexandria, VA | Flat Price from a Photo | No Worries",
+  description: "Alexandria, VA handyman jobs quoted from photos: TV mounting on plaster or brick, drywall, assembly and more in Old Town, Del Ray and Kingstowne. One flat price, travel included.",
+  intro: "We take Alexandria jobs by quote. Send photos and your ZIP, and the flat price we send back includes the drive from Fredericksburg.",
+  places: ["Old Town", "Del Ray", "Rosemont", "Eisenhower Valley", "Seminary Hill", "Kingstowne", "West End", "Huntington"],
+  why: "Alexandria has a lot of older rowhouses and condo buildings. Plaster and brick walls are no problem; mounting a TV on one adds $50, and that's in the price you see before you approve.",
+  note: "Condo or apartment building? Tell us about loading dock, elevator or certificate requirements in your message so the quote covers them.",
+});
+pages["/service-areas/fairfax-va"] = cityPage({
+  slug: "fairfax-va", city: "Fairfax", county: "Fairfax County",
+  title: "Handyman in Fairfax, VA | Flat Price from a Photo | No Worries",
+  description: "Fairfax, VA handyman jobs quoted from photos: TV mounting, drywall, assembly and more in Fairfax City, Burke and Fair Oaks. Travel built into one flat price before you approve.",
+  intro: "Fairfax is at the far edge of where we work, so we take jobs here by quote. Send photos and your ZIP; the flat price you get back already covers the drive.",
+  places: ["Fairfax City", "Burke", "Fair Oaks", "Oakton", "Mantua", "Centreville", "Chantilly", "Springfield"],
+  why: "Fairfax works best as one visit with several jobs on the list: mount the TV, patch the wall, hang the shelves. A single small job may not justify the trip, and if so we'll tell you upfront instead of padding the price.",
+  note: "Have a list? Send it all in one message. One visit, one invoice, and the bundle discount applies.",
 });
 pages["/service-areas/washington-dc"] = areaPage({
   path: "/service-areas/washington-dc", name: "",
