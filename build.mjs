@@ -5,8 +5,8 @@ import { dirname, join } from "node:path";
 const SITE = "https://noworriesfix.com";
 const BIZ = {
   name: "No Worries Home Improvements",
-  phone: "(571) 354-0654",
-  tel: "+15713540654",
+  phone: "(540) 412-8122",
+  tel: "+15404128122",
   email: "hello@noworriesfix.com",
   hours: "Mon–Sat, 8am–6pm",
 };
@@ -27,7 +27,7 @@ const orgSchema = {
   "@id": `${SITE}/#business`,
   name: BIZ.name,
   url: SITE,
-  telephone: "+1-571-354-0654",
+  telephone: "+1-540-412-8122",
   email: BIZ.email,
   image: `${SITE}/og-image.png`,
   logo: `${SITE}/favicon.svg`,
