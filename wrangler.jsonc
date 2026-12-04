@@ -15,7 +15,8 @@
   },
   "kv_namespaces": [
     // Holds uploaded quote photos for 48h while Airtable copies them.
-    { "binding": "PHOTOS", "id": "8961beb1b5be4ec4b5e880e95878798c" }
+    // No id: wrangler creates it in the deploying account on first deploy.
+    { "binding": "PHOTOS" }
   ],
   "previews": {},
   "workers_dev": true,
