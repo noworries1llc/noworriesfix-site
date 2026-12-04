@@ -111,7 +111,7 @@ async function handleQuote(request, env, url) {
   });
   if (!res.ok) {
     console.error("Airtable create failed", res.status, (await res.text()).slice(0, 500));
-    return fail(502, "Something went wrong on our end. Please text your photos to (571) 354-0654.");
+    return fail(502, "Something went wrong on our end. Please text your photos to (540) 412-8122.");
   }
 
   return wantsJson ? Response.json({ ok: true }) : Response.redirect(`${url.origin}/quote-sent`, 303);
