@@ -5,14 +5,13 @@ import { dirname, join } from "node:path";
 const SITE = "https://noworriesfix.com";
 const BIZ = {
   name: "No Worries Home Improvements",
-  phone: "(571) 354-0654",
-  tel: "+15713540654",
+  phone: "(540) 412-8122",
+  tel: "+15404128122",
   email: "hello@noworriesfix.com",
   hours: "Mon–Sat, 8am–6pm",
 };
 // Public Airtable form (Lead Intake). Confirm this matches the URL Airtable shows after you publish the form.
 const BOOKING_URL = "https://calendly.com/noworries-1llc";
-const QUOTE_FORM_URL = "https://airtable.com/app6notXDAuIhLpEG/pagMX8QI9t0Zwm3r5/form";
 const GA_ID = "G-7J7M54ZLW0";
 
 const SMS = `sms:${BIZ.tel}?&body=${encodeURIComponent("Hi, I'd like a flat-price quote. Photos attached:")}`;
@@ -27,7 +26,7 @@ const orgSchema = {
   "@id": `${SITE}/#business`,
   name: BIZ.name,
   url: SITE,
-  telephone: "+1-571-354-0654",
+  telephone: "+1-540-412-8122",
   email: BIZ.email,
   image: `${SITE}/og-image.png`,
   logo: `${SITE}/favicon.svg`,
@@ -727,24 +726,168 @@ pages["/about"] = layout({
 pages["/get-a-quote"] = layout({
   path: "/get-a-quote",
   title: "Get a Flat-Price Photo Quote | No Worries Home Improvements",
-  description: "Send photos of the job by text or upload them online. You'll get one flat price back, usually the same day. Free, no obligation.",
-  body: `<section class="hero"><div class="wrap">
+  description: "Send photos of the job and a sentence about it. You'll get one flat price back, usually the same day. Free, no obligation.",
+  body: `<section class="hero hero--tight"><div class="wrap">
   <h1>Get your flat price</h1>
-  <p class="lead">Two ways to send photos. Either way, you'll get one number back, usually the same day. Free, no obligation.</p>
+  <p class="lead">Two photos and a sentence. You'll get one number back, usually the same day. Free, no obligation.</p>
 </div></section>
-<section><div class="wrap">
-  <div class="grid grid--pairs">
-    <div class="card"><h3>Fastest: text the photo</h3><p>Text a wide shot and a close-up to ${BIZ.phone} with a one-line description and your ZIP.</p><p><a class="btn btn-primary" href="${SMS}">Text a photo</a></p></div>
-    <div class="card"><h3>Or upload online</h3><p>Short form: name, number, address, what needs fixing, and your photos. Goes straight to us.</p><p><a class="btn btn-primary" href="${QUOTE_FORM_URL}" target="_blank" rel="noopener">Open the quote form</a></p></div>
-    <div class="card"><h3>Rather talk?</h3><p>Call ${BIZ.phone}, ${BIZ.hours}. If we miss you, we'll call back the same business day.</p><p><a class="btn btn-ghost" href="${TEL}">Call now</a></p></div>
-    <div class="card"><h3>Already have your price?</h3><p>Pick a day and time that suits you on our booking calendar. It takes a minute, and you'll get a confirmation by email.</p><p><a class="btn btn-ghost" href="${BOOKING_URL}" target="_blank" rel="noopener">Book a time</a></p></div>
-  </div>
-  <h2 style="margin-top:40px">What makes a good photo</h2>
-  <ul class="prose">
-    <li>One wide shot so we can see the room or wall</li>
-    <li>One close-up of the problem</li>
-    <li>Anything that changes the job: brick, high ceilings, stairs, tight access</li>
-  </ul>
+<section><div class="wrap quote-layout">
+  <form class="qf" id="quote-form" action="/api/quote" method="post" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="t" id="qf-t" value="">
+    <div class="qf-trap" aria-hidden="true"><label>Company <input type="text" name="company" tabindex="-1" autocomplete="off"></label></div>
+
+    <fieldset class="qf-step">
+      <legend><span class="qf-num">1</span> The job</legend>
+      <div class="qf-field">
+        <span class="qf-label" id="qf-photos-label">Photos</span>
+        <label class="qf-drop" for="qf-photos">
+          <input type="file" id="qf-photos" name="photos" accept="image/*" multiple required aria-describedby="qf-photos-help" aria-labelledby="qf-photos-label">
+          <span class="qf-drop-title">Add photos</span>
+          <span class="qf-drop-sub" id="qf-photos-help">One wide shot, one close-up. Up to 6.</span>
+        </label>
+        <ul class="qf-thumbs" id="qf-thumbs" aria-live="polite"></ul>
+      </div>
+      <div class="qf-field">
+        <label class="qf-label" for="qf-job">What needs fixing?</label>
+        <textarea id="qf-job" name="job" rows="3" required maxlength="2000" placeholder="Mount a 65-inch TV on drywall, hide the wires"></textarea>
+      </div>
+    </fieldset>
+
+    <fieldset class="qf-step">
+      <legend><span class="qf-num">2</span> Where to send your price</legend>
+      <div class="qf-row">
+        <div class="qf-field">
+          <label class="qf-label" for="qf-name">Name</label>
+          <input type="text" id="qf-name" name="name" required maxlength="120" autocomplete="name">
+        </div>
+        <div class="qf-field">
+          <label class="qf-label" for="qf-phone">Mobile</label>
+          <input type="tel" id="qf-phone" name="phone" required maxlength="40" autocomplete="tel" inputmode="tel" placeholder="(540) 555-0123">
+        </div>
+      </div>
+      <div class="qf-row">
+        <div class="qf-field">
+          <label class="qf-label" for="qf-email">Email <span class="qf-opt">optional</span></label>
+          <input type="email" id="qf-email" name="email" maxlength="200" autocomplete="email">
+        </div>
+        <div class="qf-field">
+          <label class="qf-label" for="qf-address">Address or ZIP</label>
+          <input type="text" id="qf-address" name="address" required maxlength="300" autocomplete="street-address">
+        </div>
+      </div>
+      <div class="qf-field">
+        <span class="qf-label" id="qf-contact-label">Best way to reach you</span>
+        <div class="qf-choices" role="radiogroup" aria-labelledby="qf-contact-label">
+          <label><input type="radio" name="contact" value="Text" checked> Text</label>
+          <label><input type="radio" name="contact" value="Call"> Call</label>
+          <label><input type="radio" name="contact" value="Email"> Email</label>
+        </div>
+      </div>
+      <div class="qf-field">
+        <label class="qf-label" for="qf-notes">Anything else? <span class="qf-opt">optional</span></label>
+        <textarea id="qf-notes" name="notes" rows="2" maxlength="2000" placeholder="Timing, parking, pets, gate code"></textarea>
+      </div>
+    </fieldset>
+
+    <p class="qf-error" id="qf-error" role="alert" hidden></p>
+    <button class="btn btn-primary qf-submit" type="submit" id="qf-submit">Send for my flat price</button>
+    <p class="qf-fine">Your photos and details go only to us, to price and schedule the job.</p>
+  </form>
+
+  <aside class="quote-aside">
+    <div class="card"><h3>Faster by text</h3><p>Text a wide shot and a close-up to ${BIZ.phone} with your ZIP.</p><p><a class="btn btn-ghost" href="${SMS}">Text a photo</a></p></div>
+    <div class="card"><h3>Already have your price?</h3><p>Pick a day and time on the booking calendar.</p><p><a class="btn btn-ghost" href="${BOOKING_URL}" target="_blank" rel="noopener">Book a time</a></p></div>
+    <div class="card"><h3>Rather talk?</h3><p>Call ${BIZ.phone}, ${BIZ.hours}.</p><p><a class="btn btn-ghost" href="${TEL}">Call now</a></p></div>
+  </aside>
+</div></section>
+<script>
+(() => {
+  const form = document.getElementById("quote-form");
+  if (!form || !window.fetch || !window.FormData) return;
+  document.getElementById("qf-t").value = Date.now();
+  const input = document.getElementById("qf-photos");
+  const thumbs = document.getElementById("qf-thumbs");
+  const errorBox = document.getElementById("qf-error");
+  const submit = document.getElementById("qf-submit");
+  const MAX = 6, EDGE = 2000;
+  let photos = [];
+
+  if (new URLSearchParams(location.search).get("error")) showError("Something didn't go through. Please check the form and try again.");
+
+  function showError(msg) { errorBox.textContent = msg; errorBox.hidden = false; errorBox.scrollIntoView({ block: "center", behavior: "smooth" }); }
+  function clearError() { errorBox.hidden = true; errorBox.textContent = ""; }
+
+  function render() {
+    thumbs.innerHTML = "";
+    photos.forEach((p, i) => {
+      const li = document.createElement("li");
+      const img = document.createElement("img"); img.src = p.preview; img.alt = "Photo " + (i + 1);
+      const btn = document.createElement("button"); btn.type = "button"; btn.textContent = "Remove"; btn.setAttribute("aria-label", "Remove photo " + (i + 1));
+      btn.onclick = () => { URL.revokeObjectURL(p.preview); photos.splice(i, 1); render(); };
+      li.append(img, btn); thumbs.append(li);
+    });
+    input.required = photos.length === 0;
+  }
+
+  async function shrink(file) {
+    try {
+      const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+      const scale = Math.min(1, EDGE / Math.max(bmp.width, bmp.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.85));
+      return blob ? new File([blob], "photo.jpg", { type: "image/jpeg" }) : file;
+    } catch { return file; }
+  }
+
+  input.addEventListener("change", async () => {
+    clearError();
+    const picked = Array.from(input.files || []).filter((f) => f.type.startsWith("image/"));
+    if (photos.length + picked.length > MAX) showError("Up to " + MAX + " photos. The first " + MAX + " were kept.");
+    for (const f of picked.slice(0, MAX - photos.length)) {
+      const small = await shrink(f);
+      photos.push({ file: small, preview: URL.createObjectURL(small) });
+    }
+    input.value = "";
+    render();
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault(); clearError();
+    if (photos.length === 0) return showError("Add at least one photo of the job.");
+    for (const id of ["qf-job", "qf-name", "qf-phone", "qf-address"]) {
+      const el = document.getElementById(id);
+      if (!el.value.trim()) { el.focus(); return showError("Please fill in " + el.labels[0].textContent.trim().toLowerCase() + "."); }
+    }
+    if (document.getElementById("qf-phone").value.replace(/\\D/g, "").length < 10) return showError("Please enter a 10-digit mobile number.");
+    const data = new FormData(form);
+    data.delete("photos");
+    photos.forEach((p, i) => data.append("photos", p.file, "photo-" + (i + 1) + ".jpg"));
+    submit.disabled = true; submit.textContent = "Sending…";
+    try {
+      const res = await fetch(form.action, { method: "POST", body: data, headers: { Accept: "application/json" } });
+      const out = await res.json().catch(() => ({}));
+      if (res.ok && out.ok) { if (window.gtag) gtag("event", "generate_lead", { method: "quote_form" }); location.href = "/quote-sent"; return; }
+      showError(out.error || "Something went wrong. Please text your photos to ${BIZ.phone}.");
+    } catch {
+      showError("No connection. Please try again, or text your photos to ${BIZ.phone}.");
+    }
+    submit.disabled = false; submit.textContent = "Send for my flat price";
+  });
+})();
+</script>`,
+});
+
+pages["/quote-sent"] = layout({
+  path: "/quote-sent",
+  title: "Got it | No Worries Home Improvements",
+  description: "Your quote request was received.",
+  extraHead: '<meta name="robots" content="noindex">',
+  body: `<section class="hero"><div class="wrap">
+  <h1>Got it.</h1>
+  <p class="lead">I'll look over your photos and get back to you with one flat price, usually the same day. If you left an email, a confirmation is on its way.</p>
+  <p class="micro">Thought of something the photos don't show? Text ${BIZ.phone}.</p>
 </div></section>`,
 });
 
@@ -754,7 +897,7 @@ pages["/privacy-policy"] = layout({
   description: "How No Worries Home Improvements handles information you send through this website.",
   body: `<section><div class="wrap prose">
   <h1>Privacy policy</h1>
-  <p><strong>What we collect.</strong> If you text, call, email or use the quote form, we receive what you send: your name, contact details, service address, job description and photos. The quote form is hosted by Airtable, which stores your submission for us.</p>
+  <p><strong>What we collect.</strong> If you text, call, email or use the quote form, we receive what you send: your name, contact details, service address, job description and photos. Quote form submissions are stored in Airtable, the service we use to manage requests. Photos are held by Cloudflare for up to 48 hours while they're transferred, then deleted.</p>
   <p><strong>How we use it.</strong> Only to quote, schedule and complete your job and to follow up about it. We don't sell your information.</p>
   <p><strong>Analytics.</strong> This site uses Google Analytics to count visits and see which pages are useful. Google may set cookies to do this. You can block them with your browser settings or Google's opt-out add-on.</p>
   <p><strong>Removal.</strong> Email ${BIZ.email} to have your information deleted.</p>
@@ -785,7 +928,7 @@ for (const f of ["styles.css", "favicon.svg", "og-image.png", "_redirects", "_he
 cpSync(join("src", "home"), join(out, "home"), { recursive: true });
 for (const d of ["watch", "drywall", "tv"]) cpSync(join("src", d), join(out, d), { recursive: true });
 
-const urls = Object.keys(pages).filter((p) => p !== "/404");
+const urls = Object.keys(pages).filter((p) => p !== "/404" && p !== "/quote-sent");
 writeFileSync(join(out, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 console.log(`Built ${urls.length} pages + 404 into ./${out}`);
