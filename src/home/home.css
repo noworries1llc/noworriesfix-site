@@ -394,3 +394,12 @@ html:has(.nw-menu[open]) { overflow: hidden; }
 /* ---- links to the rest of the site ---- */
 .nw-pages { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin-top: var(--sc-8); padding-top: var(--sc-5); border-top: 1px solid var(--sc-hairline); font-size: var(--sc-t-sm); color: var(--sc-ink-soft); }
 .nw-pages a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Reviews (renders only when REVIEWS has entries) */
+.nw-reviews { background: #0A1722; }
+.nw-reviews h2 { max-width: 18ch; margin-top: var(--sc-3); }
+.nw-reviews__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--sc-5); margin-top: var(--sc-7); }
+.nw-review { margin: 0; padding: var(--sc-6); border-radius: var(--nw-r); background: rgba(255,255,255,.04); border: 1px solid var(--sc-hairline); }
+.nw-review blockquote { margin: 0; font-size: 1.05rem; line-height: 1.5; }
+.nw-review figcaption { margin-top: var(--sc-4); font-size: .85rem; color: var(--sc-ink-soft); }
+.nw-reviews__more { margin-top: var(--sc-6); }

@@ -7,12 +7,12 @@
 .dw-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: start; }
 .dw-steps { grid-column: 1; grid-row: 1; list-style: none; margin: 0; padding: 0; counter-reset: dw; }
 .dw-steps li { counter-increment: dw; min-height: 62vh; display: flex; flex-direction: column; justify-content: center; padding: 8px 0;
-  opacity: .5; transition: opacity 260ms ease; }
+  opacity: .62; transition: opacity 260ms ease; }
 .dw-steps li.is-on { opacity: 1; }
 .dw-steps li::before { content: counter(dw); display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
   border: 2px solid var(--accent); color: var(--accent); font-weight: 800; margin-bottom: 12px; }
 .dw-steps h3 { margin: 0 0 6px; font-size: 1.35rem; }
-.dw-steps p { margin: 0; opacity: .88; max-width: 28rem; }
+.dw-steps p { margin: 0; opacity: 1; max-width: 28rem; }
 .dw-steps li:first-child { min-height: 40vh; justify-content: flex-start; padding-top: 12vh; }
 .dw-steps li:last-child { min-height: 52vh; }
 

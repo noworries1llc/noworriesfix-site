@@ -19,6 +19,16 @@ const TEL = `tel:${BIZ.tel}`;
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+// Google Business Profile. Paste the profile's share link (Maps) and the "Ask for reviews" link.
+// Both stay hidden on the site until filled in.
+const GBP = { profile: "", review: "" };
+// Real Google reviews, copied word for word with the customer's first name + last initial.
+// Shown on the homepage and quote page only when this list has entries. Never add star-rating schema for these.
+const REVIEWS = [
+  // { quote: "Exact review text.", name: "Amanda C.", job: "TV mounting", where: "Stafford" },
+];
+const reviewsLink = (label, cls = "") => GBP.profile ? `<a${cls ? ` class="${cls}"` : ""} href="${GBP.profile}" target="_blank" rel="noopener">${label}</a>` : "";
+
 const AREA_CITIES = ["Fredericksburg", "Stafford", "Spotsylvania", "King George", "Caroline County"];
 
 const orgSchema = {
@@ -38,6 +48,7 @@ const orgSchema = {
     dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
     opens: "08:00", closes: "18:00",
   }],
+  ...(GBP.profile ? { sameAs: [GBP.profile] } : {}),
 };
 
 const NAV = [
@@ -90,7 +101,7 @@ ${body}
       <li><a href="${TEL}">Call ${BIZ.phone}</a></li>
       <li><a href="${SMS}">Text a photo</a></li>
       <li><a href="mailto:${BIZ.email}">${BIZ.email}</a></li>
-      <li>${BIZ.hours}</li></ul></div>
+      <li>${BIZ.hours}</li>${GBP.profile ? `\n      <li>${reviewsLink("Our Google reviews")}</li>` : ""}</ul></div>
     <div><strong>Pages</strong><ul>
       <li><a href="/services">Services &amp; prices</a></li>
       <li><a href="/tv-mounting-fredericksburg-va">TV mounting</a></li>
@@ -162,11 +173,11 @@ const pages = {};
 const HOME_SMS = `sms:${BIZ.tel}?&body=${encodeURIComponent("Hi, I'd like a flat-price quote for TV mounting. Photos attached:")}`;
 // One entry per SERVICES row, same order. `amount` is the example the price tag shows.
 const HOME_JOBS = [
-  { img: "job-tv.jpg", h: 880, alt: "A TV mounted level on a slate-blue wall above an oak console.", job: "TV mounting", amount: 150, line: "TV mounting, one TV", cta: "Put it on the tag" },
-  { img: "job-assembly.jpg", h: 1000, alt: "A half-assembled oak dresser on a bedroom floor with its last drawer beside it.", job: "Furniture assembly", amount: 95, line: "Furniture assembly, one piece", cta: "Put it on the tag" },
-  { img: "job-patch.jpg", h: 1000, alt: "A freshly filled and sanded drywall patch on a blue wall, putty knife resting on the baseboard.", job: "Drywall patch", amount: 120, line: "Drywall patch, one patch", cta: "Put it on the tag" },
+  { img: "job-tv.webp", h: 880, alt: "A TV mounted level on a slate-blue wall above an oak console.", job: "TV mounting", amount: 150, line: "TV mounting, one TV", cta: "Put it on the tag" },
+  { img: "job-assembly.webp", h: 1000, alt: "A half-assembled oak dresser on a bedroom floor with its last drawer beside it.", job: "Furniture assembly", amount: 95, line: "Furniture assembly, one piece", cta: "Put it on the tag" },
+  { img: "job-patch.webp", h: 1000, alt: "A freshly filled and sanded drywall patch on a blue wall, putty knife resting on the baseboard.", job: "Drywall patch", amount: 120, line: "Drywall patch, one patch", cta: "Put it on the tag" },
   // One window is under the $95 visit minimum, so the example prices three.
-  { img: "job-blinds.jpg", h: 1000, alt: "New white blinds half lowered in a window at dusk.", job: "Blinds, 3 windows", amount: 120, line: "Blinds, three windows at $40", cta: "Put 3 windows on the tag" },
+  { img: "job-blinds.webp", h: 1000, alt: "New white blinds half lowered in a window at dusk.", job: "Blinds, 3 windows", amount: 120, line: "Blinds, three windows at $40", cta: "Put 3 windows on the tag" },
 ];
 const homeJobs = SERVICES.map((s, i) => {
   const j = HOME_JOBS[i];
@@ -198,14 +209,14 @@ pages["/"] = `${head({
   title: "Flat-Price Handyman in Fredericksburg, VA | No Worries",
   description: "Text a photo, get one flat price back, usually the same day. TV mounting, assembly, drywall and more in Fredericksburg, Stafford & Spotsylvania.",
   schema: [faqSchema],
-  styles: '<link rel="preload" as="image" href="/home/img/wall-before.jpg">\n<link rel="stylesheet" href="/home/scrollcraft.css">\n<link rel="stylesheet" href="/home/home.css">',
+  styles: '<link rel="preload" as="image" href="/home/img/wall-before.webp">\n<link rel="stylesheet" href="/home/scrollcraft.css">\n<link rel="stylesheet" href="/home/home.css">',
 })}
 <body>
 
 <a class="nw-skip" href="#main">Skip to main content</a>
 
 <header class="nw-bar">
-  <a class="nw-mark" href="/" aria-label="No Worries Home Improvements, top of page">No Worries<small>Home Improvements</small></a>
+  <a class="nw-mark" href="/">No Worries <small>Home Improvements</small></a>
   <div class="nw-bar__right">
     <a class="nw-link nw-bar__tel" href="${TEL}">${BIZ.phone}</a>
     <a class="nw-menu-open" href="#pages" aria-haspopup="dialog" data-nw-menu-open><i aria-hidden="true"></i>Menu</a>
@@ -248,13 +259,13 @@ pages["/"] = `${head({
   <span id="top"></span>
 
   <!-- 1 · RECOGNITION: layered hero -->
-  <section class="nw-hero" data-sc-act="pin" data-sc-span="2.2" data-nw-status="Example quote">
+  <section class="nw-hero" data-sc-act="pin" data-sc-span="2.2" style="height:220vh" data-nw-status="Example quote">
     <div data-sc-stage>
-      <img class="nw-plane nw-plane--wall" src="/home/img/wall-before.jpg" width="2200" height="1228" alt="A living room in the evening. A new TV still in its box leans against a slate-blue wall beside a lamp-lit console, with the wall mount lying unopened on top.">
+      <img class="nw-plane nw-plane--wall" src="/home/img/wall-before.webp" width="1800" height="1005" alt="A living room in the evening. A new TV still in its box leans against a slate-blue wall beside a lamp-lit console, with the wall mount lying unopened on top.">
       <div class="nw-bloom" aria-hidden="true"></div>
       <div class="nw-hero__scrim" aria-hidden="true"></div>
-      <img class="nw-plane nw-plane--bag" src="/home/img/toolbag.png" width="560" height="546" alt="">
-      <img class="nw-plane nw-plane--phone" src="/home/img/phone.png" width="480" height="798" alt="">
+      <img class="nw-plane nw-plane--bag" src="/home/img/toolbag.webp" width="560" height="546" alt="">
+      <img class="nw-plane nw-plane--phone" src="/home/img/phone.webp" width="480" height="798" alt="">
 
       <div class="nw-hero__copy" data-sc-cue="0 0.46 0 0.35">
         <h1 class="sc-display sc-display--xl">Text us a photo. Get a flat price today.</h1>
@@ -273,11 +284,11 @@ pages["/"] = `${head({
   </section>
 
   <!-- 2 · EASE: three lines cross over -->
-  <section class="nw-steps" id="how" data-sc-act="pin" data-sc-span="3" data-nw-status="Photo quote">
+  <section class="nw-steps" id="how" data-sc-act="pin" data-sc-span="3" style="height:300vh" data-nw-status="Photo quote">
     <div data-sc-stage>
       <div class="nw-steps__grid">
         <figure class="nw-print">
-          <img src="/home/img/wall-before.jpg" width="2200" height="1228" alt="" loading="lazy">
+          <img src="/home/img/wall-before.webp" width="1800" height="1005" alt="" loading="lazy">
           <figcaption>The photo you sent</figcaption>
         </figure>
         <div class="nw-steps__copy">
@@ -303,7 +314,7 @@ pages["/"] = `${head({
   <section class="sc-section nw-doubt" data-sc-act="flow" data-nw-status="Held. Your call">
     <div class="sc-wrap">
       <figure data-sc-in>
-        <img src="/home/img/behind-wall.jpg" width="1500" height="1125" alt="A torch held up to a neat inspection hole in drywall, lighting an old water stain on the stud behind it." loading="lazy">
+        <img src="/home/img/behind-wall.webp" width="1200" height="896" alt="A torch held up to a neat inspection hole in drywall, lighting an old water stain on the stud behind it." loading="lazy">
       </figure>
       <div data-sc-in data-sc-stagger="70">
         <h2 class="sc-display sc-display--lg">What if there's a surprise behind the wall?</h2>
@@ -317,11 +328,11 @@ pages["/"] = `${head({
   </section>
 
   <!-- 4 · PAYOFF: a wipe is a change of state -->
-  <section class="nw-wipe" data-sc-act="pin" data-sc-span="2.2" data-nw-status="Done. Same price">
+  <section class="nw-wipe" data-sc-act="pin" data-sc-span="2.2" style="height:220vh" data-nw-status="Done. Same price">
     <div data-sc-stage>
-      <img src="/home/img/wall-before.jpg" width="2200" height="1228" alt="" loading="lazy">
+      <img src="/home/img/wall-before.webp" width="1800" height="1005" alt="" loading="lazy">
       <figure data-sc-reveal="right" data-sc-reveal-at="0.08 0.52">
-        <img src="/home/img/wall-after.jpg" width="2200" height="1228" alt="The same wall afterwards: the TV is mounted level above the console, the boxes and cables are gone." loading="lazy">
+        <img src="/home/img/wall-after.webp" width="1800" height="1005" alt="The same wall afterwards: the TV is mounted level above the console, the boxes and cables are gone." loading="lazy">
       </figure>
       <div class="nw-wipe__level" aria-hidden="true"></div>
       <div class="nw-wipe__scrim" aria-hidden="true"></div>
@@ -333,7 +344,7 @@ pages["/"] = `${head({
   </section>
 
   <!-- 5 · RANGE: lateral travel reads as options -->
-  <section class="nw-range" id="prices" data-sc-act="pan" data-sc-span="2.4" data-nw-status="Pick a job">
+  <section class="nw-range" id="prices" data-sc-act="pan" data-sc-span="2.4" style="height:240vh" data-nw-status="Pick a job">
     <div data-sc-stage>
       <div class="nw-rail" data-sc-pan="0.04">
         <div class="nw-rail__lead">
@@ -351,6 +362,18 @@ ${homeJobs}
       </div>
     </div>
   </section>
+
+  ${REVIEWS.length ? `<!-- 5b · REVIEWS: real Google reviews, word for word -->
+  <section class="sc-section nw-reviews" id="reviews" data-sc-act="flow" data-nw-status="Reviews">
+    <div class="sc-wrap">
+      <p class="sc-label">From Google reviews</p>
+      <h2>What customers said after the job.</h2>
+      <div class="nw-reviews__grid">
+        ${REVIEWS.slice(0, 3).map((r) => `<figure class="nw-review"><blockquote>${esc(r.quote)}</blockquote><figcaption>${esc(r.name)}${r.job ? ` · ${esc(r.job)}` : ""}${r.where ? `, ${esc(r.where)}` : ""}</figcaption></figure>`).join("\n        ")}
+      </div>
+      ${GBP.profile ? `<p class="nw-reviews__more">${reviewsLink("Read every review on Google")}</p>` : ""}
+    </div>
+  </section>` : ""}
 
   <!-- 6 · TERMS: authored quiet before the peak -->
   <section class="sc-section nw-terms" id="terms" data-sc-act="flow" data-nw-status="Flat price">
@@ -379,7 +402,7 @@ ${homeJobs}
   </section>
 
   <!-- 7 · COMMITMENT: the tag lands on the invoice. Last element on the page. -->
-  <section class="nw-close" id="invoice" data-sc-act="pin" data-sc-span="2.6" data-nw-status="Total due">
+  <section class="nw-close" id="invoice" data-sc-act="pin" data-sc-span="2.6" style="height:260vh" data-nw-status="Total due">
     <div data-sc-stage>
       <div class="nw-close__grid">
         <div class="nw-close__copy">
@@ -417,7 +440,7 @@ ${homeJobs}
       <footer class="nw-foot">
         <span>© ${new Date().getFullYear()} No Worries Home Improvements. Flat-price handyman work from a photo. Fredericksburg, VA.</span>
         <span>${BIZ.hours}</span>
-        <span><a href="mailto:${BIZ.email}">${BIZ.email}</a> · <a href="/privacy-policy">Privacy policy</a></span>
+        <span><a href="mailto:${BIZ.email}">${BIZ.email}</a> · ${GBP.profile ? `${reviewsLink("Google reviews")} · ` : ""}<a href="/privacy-policy">Privacy policy</a></span>
       </footer>
     </div>
   </section>
@@ -795,9 +818,10 @@ pages["/get-a-quote"] = layout({
   </form>
 
   <aside class="quote-aside">
-    <div class="card"><h3>Faster by text</h3><p>Text a wide shot and a close-up to ${BIZ.phone} with your ZIP.</p><p><a class="btn btn-ghost" href="${SMS}">Text a photo</a></p></div>
-    <div class="card"><h3>Already have your price?</h3><p>Pick a day and time on the booking calendar.</p><p><a class="btn btn-ghost" href="${BOOKING_URL}" target="_blank" rel="noopener">Book a time</a></p></div>
-    <div class="card"><h3>Rather talk?</h3><p>Call ${BIZ.phone}, ${BIZ.hours}.</p><p><a class="btn btn-ghost" href="${TEL}">Call now</a></p></div>
+    ${REVIEWS.length ? `<figure class="card quote-review"><blockquote>${esc(REVIEWS[0].quote)}</blockquote><figcaption>${esc(REVIEWS[0].name)} · Google review</figcaption>${GBP.profile ? `<p>${reviewsLink("More reviews")}</p>` : ""}</figure>` : ""}
+    <div class="card"><h2>Faster by text</h2><p>Text a wide shot and a close-up to ${BIZ.phone} with your ZIP.</p><p><a class="btn btn-ghost" href="${SMS}">Text a photo</a></p></div>
+    <div class="card"><h2>Already have your price?</h2><p>Pick a day and time on the booking calendar.</p><p><a class="btn btn-ghost" href="${BOOKING_URL}" target="_blank" rel="noopener">Book a time</a></p></div>
+    <div class="card"><h2>Rather talk?</h2><p>Call ${BIZ.phone}, ${BIZ.hours}.</p><p><a class="btn btn-ghost" href="${TEL}">Call now</a></p></div>
   </aside>
 </div></section>
 <script>

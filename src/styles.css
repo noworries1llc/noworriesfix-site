@@ -96,8 +96,9 @@ footer.site .fine{margin-top:24px;font-size:.85rem;opacity:.75}
 .quote-layout{display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:900px){.quote-layout{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:start}}
 .quote-aside{display:grid;gap:14px}
-.quote-aside .card h3{font-size:1.05rem}
+.quote-aside .card h2{font-size:1.05rem;margin:0}
 .quote-aside .card p{margin:6px 0 10px}
+.quote-review{margin:0}.quote-review blockquote{margin:0;font-size:1rem;line-height:1.5}.quote-review figcaption{margin-top:8px;font-size:.85rem;opacity:.8}
 .qf{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
 @media (min-width:700px){.qf{padding:32px}}
 .qf-step{border:0;margin:0 0 28px;padding:0;min-width:0}
